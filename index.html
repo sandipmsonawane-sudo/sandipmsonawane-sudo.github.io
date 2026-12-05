@@ -1,70 +1,362 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sandip Sonawane | Insurance Product Expert</title>
-<meta name="description" content="Explore life and health insurance information, enquiry options and illustrative calculators with Sandip Sonawane.">
-<style>
-:root{--navy:#102544;--blue:#1769aa;--gold:#f2b544;--ink:#182230;--muted:#667085;--bg:#f4f7fb;--white:#fff;--line:#e4eaf2}
-*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55}
-header{background:linear-gradient(120deg,#102544,#1769aa);color:#fff;padding:28px 18px}
-.wrap{max-width:1120px;margin:auto}.brand{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
-.brand h1{font-size:clamp(25px,4vw,38px);margin:0}.brand p{margin:5px 0 0;color:#e4efff}
-.call{display:inline-block;background:var(--gold);color:#17263d;text-decoration:none;padding:11px 17px;border-radius:9px;font-weight:700}
-nav{display:flex;gap:18px;flex-wrap:wrap;margin-top:22px}nav a{color:#fff;text-decoration:none;font-weight:600;font-size:14px}
-main{padding:28px 18px 50px}.hero{display:grid;grid-template-columns:1fr 1.1fr;gap:22px;align-items:start}
-.panel,.tile,.calc{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 8px 25px rgba(16,37,68,.06)}
-h2{color:var(--navy);margin:0 0 12px;font-size:25px}h3{margin:0 0 8px;color:var(--navy)}
-.lead{font-size:17px;color:#44536a}.tag{display:inline-block;background:#eaf3ff;color:#15558f;padding:5px 10px;border-radius:30px;font-size:12px;font-weight:700;margin-bottom:12px}
-label{display:block;font-weight:600;font-size:13px;margin:10px 0 5px}
-input,select{width:100%;padding:11px 12px;border:1px solid #cfd8e3;border-radius:8px;font:inherit;background:#fff}
-button,.btn{border:0;background:var(--blue);color:#fff;padding:12px 16px;border-radius:8px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block;margin-top:14px}
-button:hover,.btn:hover{filter:brightness(.94)}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
-.small{font-size:12px;color:var(--muted)}.section{margin-top:30px}.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.tile{display:flex;flex-direction:column;min-height:220px}.tile p{color:var(--muted);flex:1}.tile a{align-self:flex-start}
-.calcgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.calc input{margin-bottom:4px}.result{background:#eef6ff;padding:12px;border-radius:9px;margin-top:12px;font-weight:700;color:#123c68;min-height:45px}
-footer{background:#102544;color:#dce7f5;padding:24px 18px;text-align:center}footer a{color:#fff}
-@media(max-width:800px){.hero,.tiles,.calcgrid{grid-template-columns:1fr}.formgrid{grid-template-columns:1fr}.brand{align-items:flex-start}}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sandip Sonawane | Trusted LIC, Tata AIA & Star Health Insurance Advisor</title>
+  <meta name="description" content="Official website of Sandip Sonawane (sandipsonawane.com) - Authorized Insurance & Financial Advisor in Ambernath (East), Maharashtra for LIC of India, Tata AIA Life Insurance, and Star Health Insurance." />
+
+  <!-- Google Fonts: Inter & Plus Jakarta Sans for bold, authoritative typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome 6 for clean, sharp financial & insurance icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Tailwind Configuration for Custom Brand Colors -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              navy: '#0A2540',
+              navyLight: '#133558',
+              sky: '#0284C7',
+              skyDark: '#0369A1',
+              gold: '#F59E0B',
+              goldHover: '#D97706',
+              slateBg: '#F8FAFC',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Custom Range Slider Styling for Maturity Calculator */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 8px;
+      border-radius: 999px;
+      background: #E2E8F0;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      margin-top: -6px;
+      background-color: #0284C7;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(10, 37, 64, 0.35);
+      height: 20px;
+      width: 20px;
+      border-radius: 50%;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+      background-color: #0A2540;
+    }
+    input[type="range"]::-moz-range-track {
+      height: 8px;
+      border-radius: 999px;
+      background: #E2E8F0;
+    }
+    input[type="range"]::-moz-range-thumb {
+      background-color: #0284C7;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(10, 37, 64, 0.35);
+      height: 20px;
+      width: 20px;
+      border-radius: 50%;
+    }
+
+    /* Subtle grid pattern for hero & posters */
+    .bg-grid-pattern {
+      background-image: radial-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+  </style>
 </head>
-<body>
-<header><div class="wrap">
- <div class="brand"><div><h1>Sandip Sonawane</h1><p>Insurance Product Expert · Life & Health Insurance Guidance</p></div><a class="call" href="tel:+919820828348">Call 98208 28348</a></div>
- <nav><a href="#enquiry">Customer Enquiry</a><a href="#companies">Insurance Companies</a><a href="#calculators">Calculators</a><a href="#contact">Contact</a></nav>
-</div></header>
-<main class="wrap">
- <section class="hero">
-  <div class="panel"><span class="tag">WELCOME</span><h2>Plan today. Protect tomorrow.</h2><p class="lead">Explore life insurance and health insurance options, use the illustrative tools below, or send an enquiry for a personal discussion.</p><p><strong>Sandip Sonawane</strong><br>Insurance Product Expert</p><p class="small">Calculator outputs are illustrations only. Actual benefits, eligibility, premiums and returns depend on the insurer's current product terms, underwriting and policy documents.</p></div>
-  <div class="panel" id="enquiry"><h2>Customer Enquiry Form</h2>
-   <form id="enquiryForm"><div class="formgrid">
-    <div><label for="name">Full name *</label><input id="name" required placeholder="Your full name"></div>
-    <div><label for="dob">Date of birth *</label><input id="dob" type="date" required></div>
-    <div><label for="mobile">Mobile number *</label><input id="mobile" type="tel" required pattern="[0-9+\-\s]{10,15}" placeholder="10-digit mobile number"></div>
-    <div><label for="qualification">Qualification</label><input id="qualification" placeholder="Your qualification"></div>
-    <div><label for="income">Annual income (₹)</label><input id="income" type="number" min="0" placeholder="Annual income"></div>
-    <div><label for="interest">Policy interested in *</label><select id="interest" required><option value="">Choose one</option><option>LIC Life Insurance</option><option>TATA AIA Life Insurance</option><option>Star Health Insurance</option><option>Not sure - need guidance</option></select></div>
-   </div><button type="submit">Send Enquiry on WhatsApp</button><p class="small">Submitting opens WhatsApp with your details for your review. No information is stored on this website.</p></form>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased selection:bg-brand-sky selection:text-white">
+
+  <!-- ===================================================================== -->
+  <!-- TOP CONTACT & CREDIBILITY BAR                                         -->
+  <!-- ===================================================================== -->
+  <div class="bg-brand-navy text-slate-200 text-xs sm:text-sm border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-4 flex-wrap">
+        <span class="inline-flex items-center gap-1.5 font-medium text-amber-400">
+          <i class="fa-solid fa-shield-halved"></i>
+          Authorized Advisor: LIC • Tata AIA • Star Health
+        </span>
+        <span class="hidden md:inline text-slate-400">|</span>
+        <span class="hidden md:inline-flex items-center gap-1.5 text-slate-300">
+          <i class="fa-solid fa-location-dot text-brand-sky"></i>
+          Ambernath (East), Dist. Thane, Maharashtra
+        </span>
+      </div>
+      <div class="flex items-center gap-4">
+        <a href="mailto:sandipsonawane@hotmail.com" class="hover:text-amber-400 transition-colors inline-flex items-center gap-1.5">
+          <i class="fa-solid fa-envelope text-brand-sky"></i>
+          <span>sandipsonawane@hotmail.com</span>
+        </a>
+        <a href="tel:+919820828348" id="topPhoneLink" class="font-bold text-white hover:text-amber-400 transition-colors inline-flex items-center gap-1.5">
+          <i class="fa-solid fa-phone text-amber-400"></i>
+          <span>+91 98208 28348</span>
+        </a>
+      </div>
+    </div>
   </div>
- </section>
- <section class="section" id="companies"><h2>Explore Insurance Companies</h2><div class="tiles">
-  <article class="tile"><h3>LIC of India</h3><p>Explore life insurance plans and policy information.</p><a class="btn" href="lic.html">LIC Plans & Calculator</a><a href="https://www.licindia.in/" target="_blank" rel="noopener">Visit official LIC website ↗</a></article>
-  <article class="tile"><h3>TATA AIA Life Insurance</h3><p>Explore protection, savings and market-linked product information.</p><a class="btn" href="tata.html">TATA AIA Plans & Calculator</a><a href="https://www.tataaia.com/" target="_blank" rel="noopener">Visit official TATA AIA website ↗</a></article>
-  <article class="tile"><h3>Star Health Insurance</h3><p>Explore health insurance information and premium enquiry.</p><a class="btn" href="star-health.html">Star Health & Premium Tool</a><a href="https://www.starhealth.in/" target="_blank" rel="noopener">Visit official Star Health website ↗</a></article>
- </div></section>
- <section class="section" id="calculators"><h2>Illustrative Calculators</h2><div class="calcgrid">
-  <div class="calc"><h3>LIC Maturity Estimator</h3><label>Basic sum assured (₹)</label><input id="licSA" type="number" min="0" placeholder="e.g. 500000"><label>Vested bonus rate (₹ per ₹1,000 SA per year)</label><input id="licBonus" type="number" min="0" placeholder="Enter rate from official illustration"><label>Bonus-earning years</label><input id="licYears" type="number" min="0" placeholder="Years"><label>Final additional bonus (₹, if applicable)</label><input id="licFAB" type="number" min="0" value="0"><button onclick="licCalc()">Estimate maturity</button><div class="result" id="licResult">Enter policy-specific figures.</div><p class="small">Uses only the bonus figures you enter. Not an official LIC quotation or guarantee.</p></div>
-  <div class="calc"><h3>TATA AIA Value Estimator</h3><label>Annual investment / premium (₹)</label><input id="tataP" type="number" min="0" placeholder="Annual amount"><label>Number of payments</label><input id="tataN" type="number" min="1" placeholder="Years"><label>Illustrative annual growth (%)</label><input id="tataR" type="number" min="0" max="30" step=".1" placeholder="Assumption only"><button onclick="tataCalc()">Estimate value</button><div class="result" id="tataResult">Enter assumptions to calculate.</div><p class="small">A simplified annual-contribution projection, not a TATA AIA benefit illustration. Market-linked returns are not guaranteed.</p></div>
-  <div class="calc"><h3>Star Health Annual Premium</h3><label>Annual base premium quoted by insurer (₹)</label><input id="starBase" type="number" min="0" placeholder="Enter official quote"><label>Optional add-ons / other charges (₹)</label><input id="starAdd" type="number" min="0" value="0"><label>Discount shown in official quote (₹)</label><input id="starDisc" type="number" min="0" value="0"><button onclick="starCalc()">Calculate annual total</button><div class="result" id="starResult">Enter the insurer's quoted amounts.</div><p class="small">This totals figures from an insurer quote; it does not predict or generate Star Health rates.</p></div>
- </div></section>
- <section class="section panel" id="contact"><h2>Need help choosing a policy?</h2><p>Contact Sandip Sonawane for an enquiry.</p><a class="btn" href="https://wa.me/919820828348" target="_blank" rel="noopener">WhatsApp 9820828348</a></section>
-</main>
-<footer><div class="wrap">© <span id="year"></span> Sandip Sonawane · Insurance Product Expert<br><span class="small">This website is for general information and enquiry. Please refer to official insurer documents for final terms, premiums and benefits.</span></div></footer>
-<script>
-document.getElementById('year').textContent=new Date().getFullYear();
-document.getElementById('enquiryForm').addEventListener('submit',function(e){e.preventDefault();const v=id=>document.getElementById(id).value;const msg=`Customer Enquiry%0AName: ${encodeURIComponent(v('name'))}%0ADate of Birth: ${encodeURIComponent(v('dob'))}%0AMobile: ${encodeURIComponent(v('mobile'))}%0AQualification: ${encodeURIComponent(v('qualification'))}%0AAnnual Income: ${encodeURIComponent(v('income'))}%0APolicy Interested: ${encodeURIComponent(v('interest'))}`;window.open('https://wa.me/919820828348?text='+msg,'_blank');});
-function money(n){return '₹'+Math.round(n).toLocaleString('en-IN')}
-function licCalc(){let sa=+licSA.value,b=+licBonus.value,y=+licYears.value,f=+licFAB.value;if(!sa||!b||!y){licResult.textContent='Please enter sum assured, bonus rate and years.';return}licResult.textContent='Illustrative total: '+money(sa+(sa/1000*b*y)+f)+' (subject to policy terms)';}
-function tataCalc(){let p=+tataP.value,n=+tataN.value,r=+tataR.value/100;if(!p||!n||tataR.value===''){tataResult.textContent='Please complete all fields.';return}let total=0;for(let i=0;i<n;i++)total=(total+p)* (1+r);tataResult.textContent='Illustrative projected value: '+money(total);}
+
+  <!-- ===================================================================== -->
+  <!-- STICKY TOP NAVIGATION BAR                                             -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md shadow-sm border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-20">
+        <!-- Brand Logo & Name -->
+        <a href="#" class="flex items-center gap-3 group">
+          <div class="w-12 h-12 rounded-xl bg-brand-navy text-white flex items-center justify-center font-black text-xl shadow-md group-hover:bg-brand-sky transition-colors border-2 border-amber-400">
+            SS
+          </div>
+          <div>
+            <span class="block text-xl sm:text-2xl font-extrabold text-brand-navy tracking-tight leading-none">
+              Sandip Sonawane
+            </span>
+            <span class="block text-xs font-semibold text-brand-sky tracking-wide uppercase mt-1">
+              sandipsonawane.com • Financial Advisor
+            </span>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation Links -->
+        <nav class="hidden lg:flex items-center gap-7">
+          <a href="#partners" class="text-sm font-bold text-slate-700 hover:text-brand-sky transition-colors">About & Partners</a>
+          <a href="#posters" class="text-sm font-bold text-slate-700 hover:text-brand-sky transition-colors">Plan Posters</a>
+          <a href="#calculator" class="text-sm font-bold text-slate-700 hover:text-brand-sky transition-colors">Maturity Calculator</a>
+          <a href="#enquiry" class="text-sm font-bold text-slate-700 hover:text-brand-sky transition-colors">Free Consultation</a>
+        </nav>
+
+        <!-- Primary CTA & Mobile Menu Button -->
+        <div class="flex items-center gap-3">
+          <a href="#enquiry" class="hidden sm:inline-flex items-center gap-2 bg-brand-gold hover:bg-brand-goldHover text-brand-navy font-extrabold text-sm px-5 py-3 rounded-xl shadow-md hover:shadow-lg transition-all transform hover:-translate-y-0.5">
+            <i class="fa-solid fa-calendar-check"></i>
+            <span>Book Free Consultation</span>
+          </a>
+
+          <!-- Mobile Hamburger Toggle -->
+          <button id="mobileMenuBtn" type="button" aria-label="Toggle Menu" class="lg:hidden p-3 rounded-xl bg-slate-100 text-brand-navy hover:bg-slate-200 transition-colors">
+            <i class="fa-solid fa-bars text-xl" id="mobileMenuIcon"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown Navigation -->
+    <div id="mobileMenu" class="hidden lg:hidden bg-white border-t border-slate-200 px-4 pt-3 pb-6 space-y-2 shadow-xl">
+      <a href="#partners" class="mobile-nav-link block px-4 py-3 rounded-xl text-base font-bold text-slate-800 hover:bg-slate-100">About & Insurance Partners</a>
+      <a href="#posters" class="mobile-nav-link block px-4 py-3 rounded-xl text-base font-bold text-slate-800 hover:bg-slate-100">Digital Plan Posters</a>
+      <a href="#calculator" class="mobile-nav-link block px-4 py-3 rounded-xl text-base font-bold text-slate-800 hover:bg-slate-100">Policy Maturity Calculator</a>
+      <a href="#enquiry" class="mobile-nav-link block px-4 py-3 rounded-xl text-base font-bold text-slate-800 hover:bg-slate-100">Free Policy Review & Enquiry</a>
+      <div class="pt-2">
+        <a href="#enquiry" class="mobile-nav-link flex items-center justify-center gap-2 w-full bg-brand-gold text-brand-navy font-extrabold text-base py-3.5 rounded-xl shadow">
+          <i class="fa-solid fa-calendar-check"></i>
+          <span>Book Free Consultation</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- HERO SECTION                                                          -->
+  <!-- ===================================================================== -->
+  <section class="relative bg-brand-navy text-white overflow-hidden">
+    <div class="absolute inset-0 bg-grid-pattern opacity-60 pointer-events-none"></div>
+    <div class="absolute -top-24 -right-24 w-96 h-96 bg-brand-sky/20 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute -bottom-24 -left-24 w-96 h-96 bg-amber-500/15 rounded-full blur-3xl pointer-events-none"></div>
+
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24">
+      <div class="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        
+        <!-- Left Content Column -->
+        <div class="lg:col-span-7 space-y-6">
+          <div class="inline-flex items-center gap-2 bg-white/10 border border-white/20 px-4 py-2 rounded-full text-amber-400 text-xs sm:text-sm font-bold tracking-wide uppercase">
+            <i class="fa-solid fa-award"></i>
+            <span>Trusted Insurance & Financial Advisor • Ambernath (East)</span>
+          </div>
+
+          <h1 class="text-3xl sm:text-5xl lg:text-[3.4rem] font-black tracking-tight leading-[1.12]">
+            Securing Your Family’s Future With <span class="text-amber-400">Trusted Protection</span> & <span class="text-sky-400">Guaranteed Wealth.</span>
+          </h1>
+
+          <p class="text-base sm:text-lg text-slate-300 leading-relaxed max-w-2xl font-medium">
+            Hi, I am <strong class="text-white">Sandip Sonawane</strong>. With decades of dedicated advisory experience in Ambernath, Kalyan, Badlapur, and Mumbai, I help families and professionals choose the right plans across <strong class="text-white">LIC of India</strong>, <strong class="text-white">Tata AIA Life Insurance</strong>, and <strong class="text-white">Star Health Insurance</strong>—backed by end-to-end claim support.
+          </p>
+
+          <!-- Primary Hero Action Buttons -->
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 pt-2">
+            <a href="#enquiry" class="inline-flex items-center justify-center gap-2.5 bg-brand-gold hover:bg-brand-goldHover text-brand-navy font-extrabold text-base sm:text-lg px-7 py-4 rounded-xl shadow-lg shadow-amber-500/20 transition-all transform hover:-translate-y-0.5">
+              <i class="fa-solid fa-headset"></i>
+              <span>Get Free Plan Consultation</span>
+            </a>
+
+            <a href="https://wa.me/919820828348?text=Hello%20Sandip%20Sir%2C%20I%20visited%20sandipsonawane.com%20and%20would%20like%20guidance%20on%20Insurance%20%26%20Investment%20plans." target="_blank" rel="noopener noreferrer" id="heroWhatsappBtn" class="inline-flex items-center justify-center gap-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-base sm:text-lg px-7 py-4 rounded-xl shadow-lg transition-all transform hover:-translate-y-0.5">
+              <i class="fa-brands fa-whatsapp text-xl"></i>
+              <span>WhatsApp Sandip</span>
+            </a>
+          </div>
+
+          <!-- Quick Direct Contact Note -->
+          <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs sm:text-sm text-slate-300 pt-1">
+            <a href="tel:+919820828348" class="inline-flex items-center gap-2 hover:text-amber-400 font-semibold">
+              <i class="fa-solid fa-phone-volume text-amber-400"></i>
+              <span>Direct Call: +91 98208 28348</span>
+            </a>
+            <span class="hidden sm:inline text-slate-600">•</span>
+            <span class="inline-flex items-center gap-2">
+              <i class="fa-solid fa-check-circle text-emerald-400"></i>
+              <span>100% Unbiased Needs-Based Advisory</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Right Advisor Profile & Key Highlights Card -->
+        <div class="lg:col-span-5">
+          <div class="bg-white text-slate-900 rounded-3xl p-6 sm:p-8 shadow-2xl border-4 border-white/15 relative">
+            <div class="flex items-center gap-4 pb-6 border-b border-slate-200">
+              <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-brand-navy to-brand-sky text-white flex items-center justify-center font-black text-2xl sm:text-3xl shadow-md shrink-0">
+                SS
+              </div>
+              <div>
+                <span class="inline-block px-2.5 py-0.5 rounded-md bg-amber-100 text-amber-800 text-xs font-extrabold uppercase tracking-wider mb-1">
+                  Senior Financial Advisor
+                </span>
+                <h2 class="text-xl sm:text-2xl font-black text-brand-navy">Sandip Sonawane</h2>
+                <p class="text-xs sm:text-sm text-slate-600 font-medium">Ambernath (East), Maharashtra</p>
+              </div>
+            </div>
+
+            <!-- 3 Core Pillars inside Advisor Card -->
+            <div class="space-y-3.5 py-5">
+              <div class="flex items-start gap-3.5 p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
+                <div class="w-10 h-10 rounded-xl bg-blue-900 text-amber-400 flex items-center justify-center font-black text-sm shrink-0">LIC</div>
+                <div>
+                  <h3 class="font-extrabold text-brand-navy text-sm sm:text-base">LIC of India</h3>
+                  <p class="text-xs text-slate-600">Sovereign-backed Endowment, Jeevan Umang, Child & Pension Plans.</p>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-3.5 p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
+                <div class="w-10 h-10 rounded-xl bg-sky-700 text-white flex items-center justify-center font-black text-xs shrink-0">TATA</div>
+                <div>
+                  <h3 class="font-extrabold text-brand-navy text-sm sm:text-base">Tata AIA Life Insurance</h3>
+                  <p class="text-xs text-slate-600">High-Cover Term Protection, Guaranteed Tax-Free Returns & ULIPs.</p>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-3.5 p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
+                <div class="w-10 h-10 rounded-xl bg-emerald-700 text-white flex items-center justify-center font-black text-xs shrink-0">STAR</div>
+                <div>
+                  <h3 class="font-extrabold text-brand-navy text-sm sm:text-base">Star Health Insurance</h3>
+                  <p class="text-xs text-slate-600">Cashless Family Floater, Senior Citizen & Critical Care Cover.</p>
+                </div>
+              </div>
+            </div>
+
+            <a href="#calculator" class="w-full inline-flex items-center justify-center gap-2 bg-brand-navy hover:bg-brand-sky text-white font-bold text-sm sm:text-base py-3.5 px-5 rounded-xl transition-colors">
+              <i class="fa-solid fa-calculator text-amber-400"></i>
+              <span>Calculate Your Policy Maturity</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Trust Metrics Banner -->
+      <div class="mt-14 pt-10 border-t border-white/15 grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+        <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-5 text-center sm:text-left">
+          <div class="text-2xl sm:text-3xl font-black text-amber-400">10,000+</div>
+          <div class="text-sm sm:text-base font-bold text-white mt-1">LIC Policyholders</div>
+          <div class="text-xs text-slate-300 mt-0.5">Lifelong savings & legacy plans</div>
+        </div>
+
+        <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-5 text-center sm:text-left">
+          <div class="text-2xl sm:text-3xl font-black text-sky-400">5,000+</div>
+          <div class="text-sm sm:text-base font-bold text-white mt-1">Tata AIA Clients</div>
+          <div class="text-xs text-slate-300 mt-0.5">Term protection & guaranteed income</div>
+        </div>
+
+        <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-5 text-center sm:text-left">
+          <div class="text-2xl sm:text-3xl font-black text-emerald-400">2,000+</div>
+          <div class="text-sm sm:text-base font-bold text-white mt-1">Star Health Families</div>
+          <div class="text-xs text-slate-300 mt-0.5">Cashless hospital protection</div>
+        </div>
+
+        <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-5 text-center sm:text-left">
+          <div class="text-2xl sm:text-3xl font-black text-white">100%</div>
+          <div class="text-sm sm:text-base font-bold text-amber-400 mt-1">Dedicated Claim Help</div>
+          <div class="text-xs text-slate-300 mt-0.5">Doorstep servicing & claim support</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- INSURANCE PARTNERS & BASIC INFORMATION SECTION                        -->
+  <!-- ===================================================================== -->
+  <section id="partners" class="py-16 sm:py-24 bg-white border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Section Header -->
+      <div class="max-w-3xl mx-auto text-center mb-14">
+        <span class="inline-block px-3.5 py-1.5 rounded-full bg-sky-100 text-brand-skyDark font-extrabold text-xs uppercase tracking-wider mb-3">
+          Our Core Insurance Partners
+        </span>
+        <h2 class="text-3xl sm:text-4xl font-black text-brand-navy tracking-tight">
+          Comprehensive Protection Under One Trusted Roof
+        </h2>
+        <p class="mt-4 text-base sm:text-lg text-slate-600 font-medium">
+          Every family has unique financial goals. Compare India’s top three insurance institutions and let Sandip Sonawane craft a balanced portfolio for your life, wealth, and medical security.
+        </p>
+      </div>
+
+      <!-- Three Detailed Partner Cards -->
+      <div class="grid lg:grid-cols-3 gap-8">
+        
+        <!-- 1. LIC OF INDIA CARD -->
+        <div class="bg-slate-50 rounded-3xl border-2 border-slate-200 hover:border-blue-800 transition-all shadow-sm hover:shadow-xl flex flex-col justify-between overflow-hidden">
+          <div>
+            <!-- Top Color Header -->
+            <div class="bg-gradient-to-r from-[#0A2540] to-[#1E3A8A] p-6 text-white">
+              <div class="flex items-center justify-between">
+                <span class="px-3 py-1 rounded-lg bg-amber-400 text-brand-navy font-black text-xs uppercase tracking-wider">
+                  Sovereign Guarantee
+                </span>
+                <i class="fa-solid fa-landmark text-2xl text-amber-400"></i>
+              </div>
+              <h3 class="text-2xl font-black mt-4">LIC of India</h3>
+              <p class="text-xs sm:text-sm text-blue-100 mt-1">Life Insurance Corporation of India • Zindagi Ke Saath Bhi, Zindagi Ke Baad Bhi</p>
+            </div>
+
+            <!-- Plan Breakdown -->
+            <div class="p-6 sm:p-7 space-y-5">
+              <p class="text-sm text-slate-700 leading-relaxed font-medium">
+                India’s most trusted life insurer backed by Sovereign Guarantee, offering disciplined long-term savings, guaranteed bonuses, and lifelong family security.
+              </p>
+
+              <ul class="r);tataResult.textContent='Illustrative projected value: '+money(total);}
 function starCalc(){let b=+starBase.value,a=+starAdd.value,d=+starDisc.value;if(!b){starResult.textContent='Enter the annual base premium from an official quote.';return}starResult.textContent='Annual total from entered quote: '+money(Math.max(0,b+a-d));}
 </script>
 </body></html>
