@@ -1,0 +1,16 @@
+SANDIP SONAWANE CRM FRONTEND UPDATE
+
+Files in this package:
+- crm.html: upload to the ROOT of the GitHub Pages repository.
+- crm.js: upload to the ROOT of the GitHub Pages repository and replace the existing root crm.js.
+
+KEEP the existing root crm.css unchanged. The new crm.html references ./crm.css.
+Do not upload the files into a subfolder. They must sit beside index.html at repository root.
+Do not replace index.html or change the Cloudflare Worker.
+
+After upload/deploy, open:
+https://sandipsonawane.com/crm.html
+
+The frontend calls https://api.sandipsonawane.com and uses the existing Cloudflare D1-backed API.
+Current supported CRM functions: administrator/employee login, lead list, lead status and follow-up updates, admin employee creation/activation/deactivation, and admin lead assignment.
+Customer/policy/payment/commission modules are not yet available in the current Cloudflare API and are intentionally not shown as working features.

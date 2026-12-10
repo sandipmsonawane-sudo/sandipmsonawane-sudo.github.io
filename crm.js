@@ -1,41 +1,103 @@
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm';
-
-// Public browser credentials only. Never place a service_role/secret key in this file.
-const SUPABASE_URL = 'https://opbkymojrstrzcewolol.supabase.co';
-const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_YL2IwLV7RxOmeXUOU9Nt1A_KJnUd3fH';
-const db = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+'use strict';
+const API = 'https://api.sandipsonawane.com';
 const $ = (s) => document.querySelector(s);
 const esc = (v='') => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const money = v => v == null ? '—' : new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(Number(v));
-const date = v => v ? new Date(v+'T00:00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}) : '—';
-let user=null, currentTab='overview', cache={customers:[],leads:[],insurance_policies:[],premium_payments:[],follow_ups:[],commissions:[]};
-const config={
- customers:{table:'customers',title:'Customers',fields:[['full_name','Full name','text',true],['phone','Mobile number','tel'],['alternate_phone','Alternate number','tel'],['email','Email','email'],['date_of_birth','Date of birth','date'],['city','City','text'],['address','Address','textarea'],['notes','Notes','textarea']]},
- leads:{table:'leads',title:'Leads',fields:[['full_name','Full name','text',true],['phone','Mobile number','tel'],['email','Email','email'],['source','Lead source','text'],['interested_plan','Interested plan','text'],['expected_premium','Expected premium (₹)','number'],['status','Status','select',['new','contacted','qualified','converted','lost']],['next_follow_up','Next follow-up','date'],['notes','Notes','textarea']]},
- insurance_policies:{table:'insurance_policies',title:'Policies',fields:[['customer_id','Customer','customer',true],['insurer','Insurer','text',true,'LIC'],['plan_name','Plan name','text',true],['policy_number','Policy number','text'],['sum_assured','Sum assured (₹)','number'],['premium_amount','Premium amount (₹)','number'],['premium_frequency','Premium frequency','select',['yearly','half-yearly','quarterly','monthly','single']],['premium_due_date','Next premium due','date'],['policy_start_date','Policy start date','date'],['policy_term_years','Policy term (years)','number'],['premium_paying_term_years','Premium paying term (years)','number'],['status','Status','select',['active','paid-up','matured','surrendered','lapsed']],['nominee_name','Nominee name','text'],['notes','Notes','textarea']]},
- premium_payments:{table:'premium_payments',title:'Premium payments',fields:[['policy_id','Policy','policy',true],['due_date','Due date','date',true],['amount','Amount (₹)','number',true],['paid_date','Paid date','date'],['status','Status','select',['pending','paid','overdue']],['receipt_reference','Receipt reference','text'],['notes','Notes','textarea']]},
- follow_ups:{table:'follow_ups',title:'Follow-ups',fields:[['customer_id','Customer (optional)','customer'],['lead_id','Lead (optional)','lead'],['scheduled_at','Date and time','datetime-local',true],['follow_up_type','Follow-up type','select',['call','meeting','whatsapp','email','other']],['status','Status','select',['pending','completed','cancelled']],['notes','Notes','textarea']]},
- commissions:{table:'commissions',title:'Commissions',fields:[['customer_id','Customer (optional)','customer'],['policy_id','Policy (optional)','policy'],['amount','Amount (₹)','number',true],['commission_type','Commission type','text'],['received_date','Received date','date'],['status','Status','select',['expected','received']],['notes','Notes','textarea']]}
-};
-const tableColumns={customers:[['full_name','Customer'],['phone','Mobile'],['city','City'],['created_at','Added']],leads:[['full_name','Lead'],['phone','Mobile'],['interested_plan','Interested plan'],['status','Status'],['next_follow_up','Next follow-up']],insurance_policies:[['policy_number','Policy no.'],['plan_name','Plan'],['sum_assured','Sum assured'],['premium_amount','Premium'],['premium_due_date','Next due'],['status','Status']],premium_payments:[['due_date','Due date'],['amount','Amount'],['paid_date','Paid date'],['status','Status'],['receipt_reference','Receipt']],follow_ups:[['scheduled_at','Scheduled'],['follow_up_type','Type'],['status','Status'],['notes','Notes']],commissions:[['amount','Amount'],['commission_type','Type'],['received_date','Received'],['status','Status'],['notes','Notes']]};
-function msg(el,text,ok=false){el.textContent=text;el.style.color=ok?'#13795b':'#b54747'}
-function showApp(on){$('#login-view').classList.toggle('hidden',on);$('#app-view').classList.toggle('hidden',!on);$('#logout').classList.toggle('hidden',!on)}
-async function loadAll(){const tables=Object.keys(cache);for(const t of tables){const {data,error}=await db.from(t).select('*').order('created_at',{ascending:false}).limit(500);if(error)throw error;cache[t]=data||[]}render()}
-function stat(id,n){$('#stat-'+id).textContent=n}
-function render(){stat('customers',cache.customers.length);stat('policies',cache.insurance_policies.filter(x=>x.status==='active').length);stat('leads',cache.leads.filter(x=>!['converted','lost'].includes(x.status)).length);const today=new Date().toISOString().slice(0,10);stat('followups',cache.follow_ups.filter(x=>x.status==='pending'&&x.scheduled_at.slice(0,10)<=today).length);$('#today').textContent=new Date().toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'});const titles={overview:'Overview',customers:'Customers',leads:'Leads',policies:'Policies',payments:'Premium payments',followups:'Follow-ups',commissions:'Commissions'};$('#section-title').textContent=titles[currentTab];$('#section-kicker').textContent=currentTab==='overview'?'BUSINESS SUMMARY':'MANAGE YOUR RECORDS';$('#add-btn').classList.toggle('hidden',currentTab==='overview');if(currentTab==='overview')renderOverview();else renderTable(currentTab)}
-function renderOverview(){const due=cache.insurance_policies.filter(p=>p.premium_due_date&&p.status==='active').sort((a,b)=>a.premium_due_date.localeCompare(b.premium_due_date)).slice(0,6);const f=cache.follow_ups.filter(x=>x.status==='pending').sort((a,b)=>a.scheduled_at.localeCompare(b.scheduled_at)).slice(0,6);$('#panel').innerHTML=`<div class="overview-grid"><div class="overview-card"><h3>Upcoming premium dates</h3>${due.length?due.map(p=>`<div class="metric-line"><span>${esc(p.plan_name)} · ${esc(customerName(p.customer_id))}</span><b>${date(p.premium_due_date)}</b></div>`).join(''):'<p class="muted">No upcoming premium dates recorded.</p>'}</div><div class="overview-card"><h3>Pending follow-ups</h3>${f.length?f.map(x=>`<div class="metric-line"><span>${esc(followName(x))} · ${esc(x.follow_up_type)}</span><b>${new Date(x.scheduled_at).toLocaleString('en-IN',{day:'2-digit',month:'short'})}</b></div>`).join(''):'<p class="muted">No pending follow-ups.</p>'}</div><div class="overview-card"><h3>Lead pipeline</h3>${['new','contacted','qualified','converted','lost'].map(s=>`<div class="metric-line"><span>${s[0].toUpperCase()+s.slice(1)}</span><b>${cache.leads.filter(x=>x.status===s).length}</b></div>`).join('')}</div><div class="overview-card"><h3>Commission summary</h3><div class="metric-line"><span>Expected</span><b>${money(cache.commissions.filter(x=>x.status==='expected').reduce((a,x)=>a+Number(x.amount),0))}</b></div><div class="metric-line"><span>Received</span><b>${money(cache.commissions.filter(x=>x.status==='received').reduce((a,x)=>a+Number(x.amount),0))}</b></div></div></div>`}
-function customerName(id){return cache.customers.find(x=>x.id===id)?.full_name||'Customer'}function followName(x){return x.customer_id?customerName(x.customer_id):(cache.leads.find(l=>l.id===x.lead_id)?.full_name||'Follow-up')}
-function renderTable(tab){const key=tab==='policies'?'insurance_policies':tab==='payments'?'premium_payments':tab==='followups'?'follow_ups':tab;const rows=cache[key]||[],cols=tableColumns[key];if(!rows.length){$('#panel').innerHTML=`<div class="empty"><b>No ${config[key].title.toLowerCase()} added yet</b>Use “Add new” to create your first record.</div>`;return}let extra=key==='insurance_policies'?'<th>Customer</th>':key==='premium_payments'?'<th>Policy</th>':key==='commissions'?'<th>Customer</th>':key==='follow_ups'?'<th>Linked to</th>':'';$('#panel').innerHTML=`<div class="table-wrap"><table><thead><tr>${cols.map(c=>`<th>${c[1]}</th>`).join('')}${extra}<th>Actions</th></tr></thead><tbody>${rows.map(r=>`<tr>${cols.map(([k])=>`<td>${cell(k,r[k])}</td>`).join('')}${key==='insurance_policies'?`<td>${esc(customerName(r.customer_id))}</td>`:key==='premium_payments'?`<td>${esc(policyName(r.policy_id))}</td>`:key==='commissions'?`<td>${esc(customerName(r.customer_id))}</td>`:key==='follow_ups'?`<td>${esc(r.customer_id?customerName(r.customer_id):(cache.leads.find(l=>l.id===r.lead_id)?.full_name||'—'))}</td>`:''}<td><div class="actions">${actionButton(key,r)}<button class="mini" data-delete="${r.id}" data-table="${key}">Delete</button></div></td></tr>`).join('')}</tbody></table></div>`;$('#panel').querySelectorAll('[data-delete]').forEach(b=>b.addEventListener('click',()=>removeRecord(b.dataset.table,b.dataset.delete)));$('#panel').querySelectorAll('[data-status]').forEach(b=>b.addEventListener('click',()=>quickStatus(b.dataset.table,b.dataset.id,b.dataset.status)))}
-function policyName(id){const p=cache.insurance_policies.find(x=>x.id===id);return p?`${p.plan_name}${p.policy_number?' · '+p.policy_number:''}`:'Policy'}function cell(k,v){if(v==null||v==='')return '—';if(k.includes('date')||k==='next_follow_up')return date(String(v).slice(0,10));if(k==='scheduled_at')return new Date(v).toLocaleString('en-IN');if(['amount','sum_assured','premium_amount'].includes(k))return money(v);if(k==='status')return `<span class="pill ${['active','paid','received','completed','converted'].includes(v)?'good':['pending','new','expected'].includes(v)?'warn':''}">${esc(v)}</span>`;return esc(v)}
-function actionButton(k,r){if(k==='follow_ups'&&r.status==='pending')return `<button class="mini" data-table="follow_ups" data-id="${r.id}" data-status="completed">Complete</button>`;if(k==='premium_payments'&&r.status!=='paid')return `<button class="mini" data-table="premium_payments" data-id="${r.id}" data-status="paid">Mark paid</button>`;if(k==='commissions'&&r.status!=='received')return `<button class="mini" data-table="commissions" data-id="${r.id}" data-status="received">Mark received</button>`;return ''}
-async function quickStatus(table,id,status){const {error}=await db.from(table).update({status}).eq('id',id);if(error)return alert(error.message);await loadAll()}
-async function removeRecord(table,id){if(!confirm('Delete this record? This cannot be undone.'))return;const {error}=await db.from(table).delete().eq('id',id);if(error)return alert(error.message);await loadAll()}
-function openModal(){const key=currentTab==='policies'?'insurance_policies':currentTab==='payments'?'premium_payments':currentTab==='followups'?'follow_ups':currentTab;const c=config[key];$('#modal-title').textContent='Add '+c.title;$('#form-message').textContent='';$('#form-fields').innerHTML=c.fields.map(([name,label,type,required,opts])=>{let control='';if(type==='select')control=`<select name="${name}" ${required?'required':''}>${opts.map(o=>`<option value="${o}">${o}</option>`).join('')}</select>`;else if(type==='customer'||type==='policy'||type==='lead'){const arr=type==='customer'?cache.customers:type==='policy'?cache.insurance_policies:cache.leads;const value=x=>type==='customer'?x.full_name:type==='policy'?policyName(x.id):x.full_name;control=`<select name="${name}" ${required?'required':''}><option value="">Choose ${type}</option>${arr.map(x=>`<option value="${x.id}">${esc(value(x))}</option>`).join('')}</select>`}else if(type==='textarea')control=`<textarea name="${name}" rows="2"></textarea>`;else control=`<input name="${name}" type="${type}" ${required?'required':''} ${type==='number'?'min="0" step="0.01"':''}>`;return `<label class="${type==='textarea'?'full-field':''}">${label}${control}</label>`}).join('');$('#modal').classList.remove('hidden')}
-function closeModal(){$('#modal').classList.add('hidden')}
-$('#login-form').addEventListener('submit',async e=>{e.preventDefault();msg($('#login-message'),'Signing in…',true);const {data,error}=await db.auth.signInWithPassword({email:$('#email').value.trim(),password:$('#password').value});if(error){msg($('#login-message'),error.message);return}user=data.user;await enterApp()});
-async function enterApp(){showApp(true);try{await loadAll()}catch(e){msg($('#login-message'),e.message);showApp(false)}}
-$('#logout').addEventListener('click',async()=>{await db.auth.signOut();user=null;showApp(false)});
-$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;currentTab=b.dataset.tab;$('#tabs').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));render()});
-$('#add-btn').addEventListener('click',openModal);$('#modal-close').addEventListener('click',closeModal);$('#cancel-btn').addEventListener('click',closeModal);$('#modal').addEventListener('click',e=>{if(e.target===$('#modal'))closeModal()});
-$('#record-form').addEventListener('submit',async e=>{e.preventDefault();const key=currentTab==='policies'?'insurance_policies':currentTab==='payments'?'premium_payments':currentTab==='followups'?'follow_ups':currentTab;const form=new FormData(e.currentTarget);const row={user_id:user.id};for(const [k,v] of form.entries())if(v!=='')row[k]=v;if(key==='follow_ups'&&!row.customer_id&&!row.lead_id){msg($('#form-message'),'Choose a customer or a lead.');return}const {error}=await db.from(key).insert(row);if(error){msg($('#form-message'),error.message);return}closeModal();e.currentTarget.reset();await loadAll()});
-const {data:{session}}=await db.auth.getSession();if(session?.user){user=session.user;await enterApp()}
+const moneyDate = (v) => v ? new Date(`${v}T00:00:00`).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}) : '—';
+let user = null, tab = 'overview', leads = [], agents = [];
+const statuses = ['new','contacted','follow_up','application','converted','closed'];
+const statusLabels = {new:'New',contacted:'Contacted',follow_up:'Follow-up',application:'Application',converted:'Converted',closed:'Closed'};
+function message(el, text, good=false){ if(!el)return; el.textContent=text||''; el.style.color=good?'#13795b':'#a33'; }
+function showApp(on){ $('#login-view').classList.toggle('hidden',on); $('#app-view').classList.toggle('hidden',!on); $('#logout').classList.toggle('hidden',!on); }
+async function api(path, options={}){
+  const response = await fetch(`${API}${path}`, {method:options.method||'GET', credentials:'include', headers:{'Content-Type':'application/json',...(options.headers||{})}, body:options.body===undefined?undefined:JSON.stringify(options.body)});
+  let data={}; try{data=await response.json()}catch{}
+  if(!response.ok) throw new Error(data.error || `Request failed (${response.status})`);
+  return data;
+}
+function canAdmin(){return user?.role==='admin';}
+function setTab(next){ if(next==='team'&&!canAdmin()) next='leads'; tab=next; $('#tabs').querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab)); render(); }
+function renderStats(){
+  const today=new Date().toISOString().slice(0,10);
+  $('#stat-total').textContent=leads.length;
+  $('#stat-new').textContent=leads.filter(x=>x.status==='new').length;
+  $('#stat-followups').textContent=leads.filter(x=>x.next_follow_up && x.next_follow_up<=today && !['converted','closed'].includes(x.status)).length;
+  $('#team-stat-card').classList.toggle('hidden',!canAdmin());
+  $('#stat-team').textContent=agents.filter(x=>x.active===1).length;
+  $('#today').textContent=new Date().toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+}
+function render(){
+  renderStats();
+  $('#team-tab').classList.toggle('hidden',!canAdmin());
+  const titles={overview:'Overview',leads:'Enquiries / Leads',team:'Employees'};
+  $('#section-title').textContent=titles[tab];
+  $('#section-kicker').textContent=tab==='overview'?'BUSINESS SUMMARY':tab==='team'?'ADMINISTRATION':'MANAGE WEBSITE ENQUIRIES';
+  if(tab==='overview') renderOverview(); else if(tab==='leads') renderLeads(); else renderTeam();
+}
+function renderOverview(){
+  const due=leads.filter(x=>x.next_follow_up && x.next_follow_up<=new Date().toISOString().slice(0,10) && !['converted','closed'].includes(x.status)).slice(0,6);
+  const latest=leads.slice(0,6);
+  $('#panel').innerHTML=`<div class="crm-grid"><article class="crm-card"><h3>Lead pipeline</h3>${statuses.map(s=>`<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #edf1f5"><span>${statusLabels[s]}</span><b>${leads.filter(x=>x.status===s).length}</b></div>`).join('')}</article><article class="crm-card"><h3>Follow-ups due</h3>${due.length?due.map(x=>`<div style="padding:8px 0;border-bottom:1px solid #edf1f5"><b>${esc(x.name)}</b><div class="crm-muted">${esc(x.phone)} · ${moneyDate(x.next_follow_up)}</div></div>`).join(''):'<p class="crm-muted">No overdue or due follow-ups.</p>'}</article><article class="crm-card"><h3>Recent enquiries</h3>${latest.length?latest.map(x=>`<div style="padding:8px 0;border-bottom:1px solid #edf1f5"><b>${esc(x.name)}</b><div class="crm-muted">${esc(x.interest)} · ${moneyDate(String(x.created_at||'').slice(0,10))}</div></div>`).join(''):'<p class="crm-muted">No enquiries received yet.</p>'}</article></div>`;
+}
+function renderLeads(){
+  if(!leads.length){$('#panel').innerHTML='<div class="crm-empty">No enquiries found yet. New website enquiries will appear here after customers submit the callback form.</div>';return;}
+  $('#panel').innerHTML=`<div class="crm-table-wrap"><table><thead><tr><th>Customer</th><th>Interest</th><th>Source / language</th><th>Assigned employee</th><th>Status</th><th>Next follow-up</th><th>Update</th></tr></thead><tbody>${leads.map(l=>{
+    const agentOptions=agents.map(a=>`<option value="${esc(a.id)}" ${l.assigned_to===a.id?'selected':''}>${esc(a.full_name)}</option>`).join('');
+    const assignCell=canAdmin()?`<select data-assign="${esc(l.id)}"><option value="">Unassigned</option>${agentOptions}</select>`:esc(l.agent_name||'You');
+    return `<tr><td><b>${esc(l.name)}</b><br><span class="crm-muted">${esc(l.phone)}</span><br><span class="crm-muted">${esc(l.message||'')}</span></td><td>${esc(l.interest)}<br><span class="crm-muted">${esc(l.frequency||'')} ${esc(l.premium||'')}</span></td><td>${esc(l.source||'Website')}<br>${esc(l.language||'English')}</td><td>${assignCell}</td><td><select data-status="${esc(l.id)}">${statuses.map(s=>`<option value="${s}" ${l.status===s?'selected':''}>${statusLabels[s]}</option>`).join('')}</select></td><td><input type="date" data-follow="${esc(l.id)}" value="${esc(l.next_follow_up||'')}"></td><td><button class="crm-action primary" type="button" data-save="${esc(l.id)}">Save</button></td></tr>`;
+  }).join('')}</tbody></table></div><p class="crm-note">Only administrators can assign or reassign leads. Employees can view and update leads assigned to their own account.</p>`;
+  $('#panel').querySelectorAll('[data-save]').forEach(btn=>btn.addEventListener('click',()=>saveLead(btn.dataset.save)));
+}
+async function saveLead(id){
+  const status=$(`[data-status="${CSS.escape(id)}"]`)?.value;
+  const nextFollowUp=$(`[data-follow="${CSS.escape(id)}"]`)?.value||null;
+  const body={leadId:id,status,nextFollowUp};
+  if(canAdmin()){body.assignedTo=$(`[data-assign="${CSS.escape(id)}"]`)?.value||null;}
+  try{await api('/api/crm/leads',{method:'PATCH',body});message($('#app-message'),'Lead updated successfully.',true);await loadData();}catch(e){message($('#app-message'),e.message);}
+}
+function renderTeam(){
+  if(!canAdmin())return;
+  $('#panel').innerHTML=`<div class="crm-section-head"><p class="crm-muted">Create and manage employee access to assigned leads.</p><button type="button" id="add-employee" class="crm-action primary">＋ Add employee</button></div>${agents.length?`<div class="crm-table-wrap"><table><thead><tr><th>Employee</th><th>Email</th><th>Status</th><th>Action</th></tr></thead><tbody>${agents.map(a=>`<tr><td>${esc(a.full_name)}</td><td>${esc(a.email)}</td><td><span class="crm-badge">${a.active===1?'Active':'Inactive'}</span></td><td><button class="crm-action" data-toggle-user="${esc(a.id)}" data-active="${a.active===1?'false':'true'}">${a.active===1?'Deactivate':'Activate'}</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="crm-empty">No employees created yet.</div>'}`;
+  $('#add-employee').addEventListener('click',openEmployeeModal);
+  $('#panel').querySelectorAll('[data-toggle-user]').forEach(b=>b.addEventListener('click',()=>toggleEmployee(b.dataset.toggleUser,b.dataset.active==='true')));
+}
+async function loadData(){
+  message($('#app-message'),'Loading CRM data…',true);
+  const [leadData,teamData]=await Promise.all([api('/api/crm/leads'),canAdmin()?api('/api/crm/users'):Promise.resolve({users:[]})]);
+  leads=leadData.leads||[]; agents=teamData.users||[];
+  leads.forEach(l=>{if(!l.status)l.status='new'});
+  render(); message($('#app-message'),`Loaded ${leads.length} lead(s).`,true);
+}
+async function checkSession(){
+  try{const data=await api('/api/auth/me');user=data.user;await enterApp();}
+  catch{user=null;showApp(false);}
+}
+async function enterApp(){
+  showApp(true);$('#welcome-name').textContent=(user?.name||'Team member')+'.';
+  $('#team-tab').classList.toggle('hidden',!canAdmin());
+  if(!canAdmin()&&tab==='team')tab='leads';
+  try{await loadData();}catch(e){message($('#app-message'),e.message);}
+}
+$('#login-form').addEventListener('submit',async e=>{
+  e.preventDefault();const btn=$('#login-submit');btn.disabled=true;btn.textContent='Signing in…';message($('#login-message'),'');
+  try{const data=await api('/api/auth/login',{method:'POST',body:{email:$('#email').value.trim(),password:$('#password').value}});user=data.user;$('#password').value='';tab='overview';await enterApp();}
+  catch(err){message($('#login-message'),err.message);}
+  finally{btn.disabled=false;btn.textContent='Sign in securely';}
+});
+$('#logout').addEventListener('click',async()=>{try{await api('/api/auth/logout',{method:'POST',body:{}})}catch{}user=null;leads=[];agents=[];showApp(false);message($('#login-message'),'You have signed out.',true)});
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b&&!b.classList.contains('hidden'))setTab(b.dataset.tab)});
+$('#refresh-btn').addEventListener('click',()=>loadData().catch(e=>message($('#app-message'),e.message)));
+function openEmployeeModal(){message($('#employee-message'),'');$('#employee-form').reset();$('#employee-modal').classList.remove('hidden');}
+function closeEmployeeModal(){$('#employee-modal').classList.add('hidden');}
+$('#employee-modal-close').addEventListener('click',closeEmployeeModal);
+$('#employee-modal').addEventListener('click',e=>{if(e.target===$('#employee-modal'))closeEmployeeModal()});
+$('#employee-form').addEventListener('submit',async e=>{
+  e.preventDefault();const btn=$('#employee-submit');btn.disabled=true;btn.textContent='Creating…';
+  try{await api('/api/crm/users',{method:'POST',body:{name:$('#employee-name').value.trim(),email:$('#employee-email').value.trim(),password:$('#employee-password').value}});message($('#employee-message'),'Employee account created.',true);$('#employee-form').reset();await loadData();setTab('team');closeEmployeeModal();}
+  catch(err){message($('#employee-message'),err.message);}
+  finally{btn.disabled=false;btn.textContent='Create employee account';}
+});
+async function toggleEmployee(userId,active){
+  const verb=active?'activate':'deactivate';if(!confirm(`Are you sure you want to ${verb} this employee?`))return;
+  try{await api('/api/crm/users',{method:'PATCH',body:{userId,active}});await loadData();}catch(e){message($('#app-message'),e.message);}
+}
+checkSession();
